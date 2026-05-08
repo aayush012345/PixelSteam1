@@ -1,24 +1,60 @@
+const titleInput = document.getElementById("titleInput");
+const descriptionInput = document.getElementById("descriptionInput");
 const imageInput = document.getElementById("imageInput");
 const uploadBtn = document.getElementById("uploadBtn");
 const gallery = document.getElementById("gallery");
 
-uploadBtn.addEventListener("click", function () {
+uploadBtn.addEventListener("click", async function () {
+    const title = titleInput.value;
+    const description = descriptionInput.value;
     const file = imageInput.files[0];
 
-    if (!file) {
-        alert("Please choose an image first.");
+    if (!title || !description || !file) {
+        alert("Please enter title, description and choose an image.");
         return;
     }
 
     const imageUrl = URL.createObjectURL(file);
 
+    await fetch("http://localhost:3000/images", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            title: title,
+            description: description,
+            imageUrl: imageUrl
+        })
+    });
+
+    loadImages();
+});
+
+async function loadImages() {
+    const response = await fetch("http://localhost:3000/images");
+    const images = await response.json();
+
     gallery.innerHTML = "";
 
-    const img = document.createElement("img");
-    img.src = imageUrl;
-    img.style.width = "300px";
-    img.style.borderRadius = "10px";
-    img.style.marginTop = "20px";
+    images.forEach(image => {
+        gallery.innerHTML += `
+            <div class="card">
+                <img src="${image.imageUrl}">
+                <h3>${image.title}</h3>
+                <p>${image.description}</p>
+                <button onclick="deleteImage(${image.id})">Delete</button>
+            </div>
+        `;
+    });
+}
 
-    gallery.appendChild(img);
-});
+async function deleteImage(id) {
+    await fetch(`http://localhost:3000/images/${id}`, {
+        method: "DELETE"
+    });
+
+    loadImages();
+}
+
+loadImages();
