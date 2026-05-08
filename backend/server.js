@@ -8,16 +8,13 @@ app.use(express.json());
 
 let images = [];
 
-
-// GET all images
+// READ - get all images
 app.get("/images", (req, res) => {
     res.json(images);
 });
 
-
-// POST new image
+// CREATE - add image
 app.post("/images", (req, res) => {
-
     const newImage = {
         id: Date.now(),
         title: req.body.title,
@@ -33,19 +30,35 @@ app.post("/images", (req, res) => {
     });
 });
 
-
-// DELETE image
-app.delete("/images/:id", (req, res) => {
-
+// UPDATE - edit image title/description
+app.put("/images/:id", (req, res) => {
     const id = parseInt(req.params.id);
 
-    images = images.filter(image => image.id !== id);
+    const image = images.find(img => img.id === id);
+
+    if (!image) {
+        return res.status(404).json({ message: "Image not found" });
+    }
+
+    image.title = req.body.title;
+    image.description = req.body.description;
 
     res.json({
-        message: "Image deleted"
+        message: "Image updated successfully",
+        data: image
     });
 });
 
+// DELETE - delete image
+app.delete("/images/:id", (req, res) => {
+    const id = parseInt(req.params.id);
+
+    images = images.filter(img => img.id !== id);
+
+    res.json({
+        message: "Image deleted successfully"
+    });
+});
 
 app.listen(3000, () => {
     console.log("Server running on port 3000");
